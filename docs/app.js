@@ -446,17 +446,20 @@
         body: JSON.stringify(payload),
       });
       if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
+        const errTxt = await res.text().catch(() => '');
+        throw new Error(errTxt ? `HTTP ${res.status}: ${errTxt.slice(0, 120)}` : `HTTP ${res.status}`);
       }
       hasSubmittedCurrentAttempt = true;
       setSyncBanner(
         'success',
         '<span>✓ تم حفظ وإرسال نتيجتك تلقائياً إلى لوحة الموجه الطلابي : أحمد إبراهيم الريزان</span>'
       );
-    } catch (_) {
+      showToast('✓ تم إرسال نتيجتك إلى لوحة الموجه الطلابي بنجاح');
+    } catch (err) {
+      const detail = err && err.message ? ` (${escapeHtml(err.message)})` : '';
       setSyncBanner(
         'error',
-        '<span>تعذّر الإرسال التلقائي للوحة الموجه (تأكد من الاتصال بالإنترنت)، يمكنك تحميل ملف PDF أو إعادة المحاولة.</span><button type="button" id="btn-retry-sync" class="btn btn-outline" style="padding:6px 14px; font-size:13px;">إعادة المحاولة</button>'
+        `<span>تعذّر الإرسال التلقائي للوحة الموجه${detail}، يمكنك تحميل ملف PDF أو إعادة المحاولة.</span><button type="button" id="btn-retry-sync" class="btn btn-outline" style="padding:6px 14px; font-size:13px;">إعادة المحاولة</button>`
       );
       const retryBtn = $('btn-retry-sync');
       if (retryBtn) {

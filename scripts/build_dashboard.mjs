@@ -597,8 +597,8 @@ const html = `<!DOCTYPE html>
 
 <script src="./libs/html2canvas.min.js"></script>
 <script src="./libs/jspdf.umd.min.js"></script>
-<script src="./data.js"></script>
-<script src="./dashboard.js"></script>
+<script src="./data.js?v=3"></script>
+<script src="./dashboard.js?v=3"></script>
 </body>
 </html>
 `;
