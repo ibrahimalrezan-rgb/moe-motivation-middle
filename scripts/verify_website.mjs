@@ -89,6 +89,20 @@ const quickBounds = [
 const quickPass = quickBounds.every(([s, expected]) => D.classifyScore(s, 'quick').label === expected);
 addCheck('Quick mode boundaries (12..60)', quickPass, quickPass ? 'All 10 boundaries match' : 'Mismatch');
 
+// 4. Verify updated UI requirements across website/index.html & docs/index.html
+const docsDir = path.join(rootDir, 'docs');
+for (const dirLabel of ['website', 'docs']) {
+  const dirPath = dirLabel === 'website' ? webDir : docsDir;
+  const htmlTxt = fs.readFileSync(path.join(dirPath, 'index.html'), 'utf8');
+  const hasFooter = htmlTxt.includes('الموجه الطلابي : أحمد إبراهيم الريزان');
+  const hasFont = htmlTxt.includes('Helvetica Neue W23 for SKY');
+  const noQuick = !htmlTxt.includes('الاختبار السريع');
+  const noDemoBtn = !htmlTxt.includes('تعبئة تجريبية');
+  const optionalName = !htmlTxt.includes('id="student-name" type="text" placeholder="مثال: خالد بن عبدالله القحطاني" required');
+  addCheck(`${dirLabel}/index.html footer & MoE font`, hasFooter && hasFont, hasFooter && hasFont ? 'Verified' : 'Missing footer/font');
+  addCheck(`${dirLabel}/index.html optional name & no quick/demo`, noQuick && noDemoBtn && optionalName, noQuick && noDemoBtn && optionalName ? 'Verified' : 'Unexpected quick/demo/required');
+}
+
 for (const c of checks) {
   console.log(`[${c.pass ? 'PASS' : 'FAIL'}] ${c.name} -> ${c.detail}`);
 }

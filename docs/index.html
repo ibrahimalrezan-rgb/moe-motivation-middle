@@ -4,7 +4,31 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>مقياس الدافعية للتعلّم — المرحلة المتوسطة | وزارة التعليم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
+  @font-face {
+    font-family: 'Helvetica Neue W23 for SKY';
+    src: local('Helvetica Neue W23 for SKY'),
+         local('HelveticaNeueW23forSKY-Reg'),
+         url('./fonts/HelveticaNeueW23forSKY-Reg.woff2') format('woff2'),
+         url('./fonts/HelveticaNeueW23forSKY-Reg.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Helvetica Neue W23 for SKY';
+    src: local('Helvetica Neue W23 for SKY Bold'),
+         local('HelveticaNeueW23forSKY-Bd'),
+         url('./fonts/HelveticaNeueW23forSKY-Bd.woff2') format('woff2'),
+         url('./fonts/HelveticaNeueW23forSKY-Bd.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+
   :root {
     --navy: #1D2739;
     --green: #4BA46E;
@@ -30,7 +54,7 @@
   }
 
   body {
-    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    font-family: 'Helvetica Neue W23 for SKY', 'HelveticaNeueW23forSKY', 'IBM Plex Sans Arabic', Arial, sans-serif;
     background: var(--bg);
     color: var(--navy);
     line-height: 1.6;
@@ -684,7 +708,7 @@
     width: 794px;
     background: #FFFFFF;
     color: #1D2739;
-    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    font-family: 'Helvetica Neue W23 for SKY', 'HelveticaNeueW23forSKY', 'IBM Plex Sans Arabic', Arial, sans-serif;
     direction: rtl;
     padding: 0;
     z-index: -1;
@@ -813,11 +837,11 @@
 
       <div class="form-grid">
         <div class="field">
-          <label for="student-name">الاسم الثلاثي *</label>
-          <input id="student-name" type="text" placeholder="مثال: خالد بن عبدالله القحطاني" required />
+          <label for="student-name">الاسم الثلاثي (اختياري)</label>
+          <input id="student-name" type="text" placeholder="مثال: خالد بن عبدالله القحطاني" />
         </div>
         <div class="field">
-          <label for="student-grade">الصف الدراسي *</label>
+          <label for="student-grade">الصف الدراسي</label>
           <select id="student-grade">
             <option value="أول متوسط">الأول المتوسط</option>
             <option value="ثاني متوسط">الثاني المتوسط</option>
@@ -868,27 +892,13 @@
         </div>
       </details>
 
-      <div class="section-heading">اختر نمط التطبيق</div>
-      <div class="mode-grid">
-        <div class="mode-card selected" data-mode="full">
-          <span class="mode-pill" style="background:var(--green);">المعتمد رسمياً</span>
-          <h3>المقياس الرسمي الكامل (57 فقرة)</h3>
-          <p>يشمل جميع عبارات الدليل الإجرائي للمرحلة المتوسطة (من 57 إلى 285 درجة) ويستغرق نحو 7 دقائق.</p>
-        </div>
-        <div class="mode-card" data-mode="quick">
-          <span class="mode-pill" style="background:var(--blue);">مختصر للحصة</span>
-          <h3>الاختبار السريع (12 عبارة)</h3>
-          <p>عيّنة شاملة لجميع المحاور الستة (من 12 إلى 60 درجة) مناسبة للتطبيق الصفي السريع في 3 دقائق.</p>
-        </div>
-      </div>
-
       <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
         <button id="btn-start-quiz" type="button" class="btn btn-primary" style="padding:14px 34px; font-size:16.5px;">
           ابدأ المقياس الآن ◀
         </button>
-        <button id="btn-fill-demo" type="button" class="btn btn-link">
-          تعبئة تجريبية للمعاينة الفورية
-        </button>
+        <span style="font-size:13.5px; font-weight:600; color:var(--text-muted);">
+          يتكوّن المقياس من 57 فقرة موزعة على 6 محاور — وجميع إجاباتك محل السرية التامة
+        </span>
       </div>
     </div>
   </section>
@@ -976,7 +986,7 @@
 </main>
 
 <footer class="site-footer">
-  وزارة التعليم — وكالة الوزارة للتعليم العام — الإدارة العامة للتوجيه الطلابي &nbsp;|&nbsp; <span style="direction:ltr; display:inline-block; font-weight:700; color:var(--blue);">WWW.MOE.GOV.SA</span>
+  الموجه الطلابي : أحمد إبراهيم الريزان
 </footer>
 
 <!-- SEND PDF MODAL -->
@@ -1032,10 +1042,6 @@
         <td class="pdf-meta-lbl">التاريخ</td>
         <td id="pdf-report-date">—</td>
       </tr>
-      <tr>
-        <td class="pdf-meta-lbl">نوع المقياس</td>
-        <td id="pdf-mode-label" colspan="3">—</td>
-      </tr>
     </table>
 
     <div class="pdf-score-box">
@@ -1071,7 +1077,7 @@
 
     <div style="display:flex; justify-content:space-between; align-items:center; border-top:1.5px solid #DCE4EC; padding-top:10px; font-size:11.5px; color:#64748B;">
       <span>مستند إرشادي مُولّد من نظام قياس الدافعية — المرحلة المتوسطة</span>
-      <span style="font-weight:700; color:#4D7DB3; direction:ltr;">WWW.MOE.GOV.SA</span>
+      <span style="font-weight:700; color:#1D2739;">الموجه الطلابي : أحمد إبراهيم الريزان</span>
     </div>
   </div>
 </div>

@@ -55,7 +55,7 @@
       if (!raw) return;
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object') {
-        if (parsed.mode === 'quick' || parsed.mode === 'full') state.mode = parsed.mode;
+        state.mode = 'full';
         if (typeof parsed.currentStep === 'number') state.currentStep = parsed.currentStep;
         if (parsed.student) Object.assign(state.student, parsed.student);
         if (parsed.answers && typeof parsed.answers === 'object') state.answers = parsed.answers;
@@ -98,10 +98,6 @@
     $('family-size').value = state.student.familySize || '';
     $('father-edu').value = state.student.fatherEdu || '';
     $('mother-edu').value = state.student.motherEdu || '';
-
-    document.querySelectorAll('.mode-card').forEach((card) => {
-      card.classList.toggle('selected', card.dataset.mode === state.mode);
-    });
   }
 
   function readWelcomeInputs() {
@@ -313,12 +309,11 @@
     window.__LAST_REPORT = report;
 
     const metaParts = [
-      `الطالب/ـة: ${report.student.name || 'غير محدد'}`,
+      `الطالب/ـة: ${report.student.name || 'غير محدد (سري)'}`,
       `الصف: ${report.student.grade || 'المرحلة المتوسطة'}`,
     ];
     if (report.student.section) metaParts.push(`الفصل: ${report.student.section}`);
     if (report.student.school) metaParts.push(`المدرسة: ${report.student.school}`);
-    metaParts.push(report.modeLabel);
     $('res-student-meta').textContent = metaParts.join('  •  ');
 
     // Circular Ring
@@ -388,11 +383,10 @@
   }
 
   function populatePdfSheet(report) {
-    $('pdf-student-name').textContent = report.student.name || '—';
+    $('pdf-student-name').textContent = report.student.name || 'غير محدد (سري)';
     $('pdf-student-grade').textContent = report.student.grade + (report.student.section ? ` (${report.student.section})` : '');
     $('pdf-student-school').textContent = report.student.school || '—';
     $('pdf-report-date').textContent = report.dateStr;
-    $('pdf-mode-label').textContent = report.modeLabel;
 
     $('pdf-total-score').textContent = `${report.totalScore} / ${report.maxScore}`;
     $('pdf-total-pct').textContent = `${report.pctTotal}%`;
@@ -503,10 +497,9 @@
 
   function buildSummaryText(report) {
     const lines = [
-      'نتيجة مقياس الدافعية للتعلّم — المرحلة المتوسطة (وزارة التعليم)',
-      `الطالب/ـة: ${report.student.name || 'غير محدد'} | الصف: ${report.student.grade}`,
+      'نتيجة مقياس الدافعية للتعلّم — المرحلة المتوسطة',
+      `الطالب/ـة: ${report.student.name || 'غير محدد (سري)'} | الصف: ${report.student.grade}`,
       report.student.school ? `المدرسة: ${report.student.school}` : '',
-      `النمط: ${report.modeLabel}`,
       `الدرجة الكلية: ${report.totalScore} من ${report.maxScore} (${report.pctTotal}%)`,
       `مستوى الدافعية: ${report.tier.label}`,
       '--- تفاصيل المحاور ---',
@@ -514,6 +507,7 @@
       '--- التوصيات ---',
       ...report.growthAreas.map((g) => `• ${g.shortTitle}: ${g.tip}`),
       `التاريخ: ${report.dateStr}`,
+      'الموجه الطلابي : أحمد إبراهيم الريزان',
     ].filter(Boolean);
     return lines.join('\n');
   }
@@ -569,36 +563,14 @@
     loadState();
     syncWelcomeInputs();
 
-    // Mode switcher cards
-    document.querySelectorAll('.mode-card').forEach((card) => {
-      card.addEventListener('click', () => {
-        state.mode = card.dataset.mode;
-        state.currentStep = 0;
-        saveState();
-        syncWelcomeInputs();
-      });
-    });
-
-    // Start Quiz button
+    // Start Quiz button (student name is optional)
     $('btn-start-quiz').addEventListener('click', () => {
       readWelcomeInputs();
-      if (!state.student.name) {
-        $('welcome-error').textContent = 'فضلاً اكتب اسم الطالب أو الطالبة للمتابعة.';
-        $('welcome-error').style.display = 'block';
-        $('student-name').focus();
-        return;
-      }
       $('welcome-error').style.display = 'none';
       state.currentStep = 0;
       saveState();
       switchScreen('screen-quiz');
       renderQuizStep();
-    });
-
-    // Demo fill button
-    $('btn-fill-demo').addEventListener('click', () => {
-      fillDemoStudent('results');
-      showToast('تمت تعبئة نموذج تجريبي لعرض النتائج وتجربة التصدير.');
     });
 
     // Quiz Navigation
