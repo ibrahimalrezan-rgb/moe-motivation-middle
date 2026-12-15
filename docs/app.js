@@ -3,6 +3,11 @@
 
   const DATA = window.MOE_SCALE_DATA;
   const STORAGE_KEY = 'moe_motivation_quiz_v1';
+  const SUPABASE_URL = 'https://tbddscycjkvqgcqhcszv.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_DP0c6znUeZKonHfPWe73wA_2tc7FMQs';
+
+  let isDemoMode = false;
+  let hasSubmittedCurrentAttempt = false;
 
   const state = {
     mode: 'full', // 'full' | 'quick'
@@ -380,6 +385,84 @@
     });
 
     populatePdfSheet(report);
+    submitResultToSupabase(report);
+  }
+
+  function setSyncBanner(kind, htmlContent) {
+    const el = $('res-sync-status');
+    if (!el) return;
+    el.className = `sync-banner ${kind}`;
+    el.innerHTML = htmlContent;
+    el.style.display = 'flex';
+  }
+
+  async function submitResultToSupabase(report) {
+    if (isDemoMode) {
+      setSyncBanner('info', '<span>معاينة نتائج تجريبية (لا يتم إرسالها للقاعدة).</span>');
+      return;
+    }
+    if (hasSubmittedCurrentAttempt) return;
+
+    const byId = {};
+    report.factorResults.forEach((f) => {
+      byId[f.id] = f.score;
+    });
+
+    const famNum = report.student.familySize ? parseInt(report.student.familySize, 10) : null;
+    const validFam = famNum && famNum >= 1 && famNum <= 30 ? famNum : null;
+
+    const payload = {
+      student_name: report.student.name || 'غير محدد (سري)',
+      grade: report.student.grade || 'أول متوسط',
+      section: report.student.section || '',
+      school: report.student.school || '',
+      family_size: validFam,
+      father_edu: report.student.fatherEdu || '',
+      mother_edu: report.student.motherEdu || '',
+      total_score: report.totalScore,
+      max_score: 285,
+      pct_total: report.pctTotal,
+      tier_key: report.tier.key,
+      tier_label: report.tier.label,
+      goals_score: byId.goals || 0,
+      efficacy_score: byId.efficacy || 0,
+      school_score: byId.school || 0,
+      habits_score: byId.habits || 0,
+      anxiety_score: byId.anxiety || 0,
+      family_score: byId.family || 0,
+      answers: state.answers,
+    };
+
+    setSyncBanner('pending', '<span>جاري حفظ وإرسال نتيجتك إلى لوحة الموجه الطلابي...</span>');
+
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/moe_motivation_results`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: SUPABASE_PUBLISHABLE_KEY,
+          Prefer: 'return=minimal',
+        },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      hasSubmittedCurrentAttempt = true;
+      setSyncBanner(
+        'success',
+        '<span>✓ تم حفظ وإرسال نتيجتك تلقائياً إلى لوحة الموجه الطلابي : أحمد إبراهيم الريزان</span>'
+      );
+    } catch (_) {
+      setSyncBanner(
+        'error',
+        '<span>تعذّر الإرسال التلقائي للوحة الموجه (تأكد من الاتصال بالإنترنت)، يمكنك تحميل ملف PDF أو إعادة المحاولة.</span><button type="button" id="btn-retry-sync" class="btn btn-outline" style="padding:6px 14px; font-size:13px;">إعادة المحاولة</button>'
+      );
+      const retryBtn = $('btn-retry-sync');
+      if (retryBtn) {
+        retryBtn.addEventListener('click', () => submitResultToSupabase(report));
+      }
+    }
   }
 
   function populatePdfSheet(report) {
@@ -568,6 +651,7 @@
       readWelcomeInputs();
       $('welcome-error').style.display = 'none';
       state.currentStep = 0;
+      hasSubmittedCurrentAttempt = false;
       saveState();
       switchScreen('screen-quiz');
       renderQuizStep();
@@ -645,6 +729,8 @@
     $('btn-retake-quiz').addEventListener('click', () => {
       state.answers = {};
       state.currentStep = 0;
+      hasSubmittedCurrentAttempt = false;
+      isDemoMode = false;
       saveState();
       switchScreen('screen-welcome');
       showToast('تمت إعادة تهيئة المقياس لمحاولة جديدة.');
@@ -737,10 +823,12 @@
     const selftest = params.get('selftest');
 
     if (demo === 'quiz' || demo === 'results' || demo === 'modal') {
+      isDemoMode = true;
       fillDemoStudent(demo);
     }
 
     if (selftest === 'pdf') {
+      isDemoMode = true;
       fillDemoStudent('results');
       try {
         const { blob, filename } = await buildPdfBlob();

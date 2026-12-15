@@ -592,6 +592,24 @@ const html = `<!DOCTYPE html>
     gap: 10px;
   }
 
+  .sync-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    border: 1.5px solid var(--border);
+  }
+  .sync-banner.pending { background: #EBF2F9; border-color: var(--blue); color: var(--navy); }
+  .sync-banner.success { background: #E8F5ED; border-color: var(--green); color: #166534; }
+  .sync-banner.error { background: #FEF2F2; border-color: #EF4444; color: #991B1B; }
+  .sync-banner.info { background: #F8FAFC; border-color: var(--border); color: var(--text-muted); }
+
   .actions-bar {
     display: flex;
     gap: 12px;
@@ -955,6 +973,7 @@ const html = `<!DOCTYPE html>
 
   <!-- SCREEN 3: FINAL RESULTS -->
   <section id="screen-results" class="screen">
+    <div id="res-sync-status" class="sync-banner"></div>
     <div class="card res-hero">
       <div class="ring-wrap">
         <svg class="ring-svg" viewBox="0 0 160 160">
@@ -1006,6 +1025,8 @@ const html = `<!DOCTYPE html>
 
 <footer class="site-footer">
   الموجه الطلابي : أحمد إبراهيم الريزان
+  <span style="margin:0 8px; color:#CBD5E1;">•</span>
+  <a href="./dashboard.html" style="color:var(--text-muted); text-decoration:none; font-weight:700;">لوحة الموجه</a>
 </footer>
 
 <!-- SEND PDF MODAL -->

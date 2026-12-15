@@ -3,8 +3,10 @@
 مشروع تفاعلي متكامل لطلبة **المرحلة المتوسطة** وفق **الدليل الإجرائي لبرنامج تنمية الدافعية** و**دليل الهوية البصرية لوزارة التعليم (نسخة 1.4)**.
 
 ## الروابط المباشرة (GitHub Pages)
-- **الموقع التفاعلي لمقياس الدافعية (مع النتيجة النهائية وتصدير/إرسال PDF):**
+- **الموقع التفاعلي لمقياس الدافعية (للطلاب — حفظ تلقائي للنتائج وتصدير PDF):**
   https://ibrahimalrezan-rgb.github.io/moe-motivation-middle/
+- **لوحة متابعة الموجه الطلابي (عرض النتائج وتصدير Excel / PDF بكلمة مرور):**
+  https://ibrahimalrezan-rgb.github.io/moe-motivation-middle/dashboard.html
 - **العرض التقديمي التفاعلي عبر المتصفح (14 شريحة للمرحلة المتوسطة):**
   https://ibrahimalrezan-rgb.github.io/moe-motivation-middle/presentation.html
 

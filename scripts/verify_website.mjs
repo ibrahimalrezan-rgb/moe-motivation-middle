@@ -16,8 +16,10 @@ function addCheck(name, pass, detail) {
 // 1. Check files exist & non-empty
 const reqFiles = [
   'index.html',
+  'dashboard.html',
   'data.js',
   'app.js',
+  'dashboard.js',
   'libs/html2canvas.min.js',
   'libs/jspdf.umd.min.js',
 ];
@@ -27,8 +29,8 @@ for (const rel of reqFiles) {
   addCheck(`File ${rel} exists`, ok, ok ? `${fs.statSync(full).size} bytes` : 'Missing/empty');
 }
 
-// 2. Syntax check data.js & app.js
-for (const jsFile of ['data.js', 'app.js']) {
+// 2. Syntax check data.js, app.js & dashboard.js
+for (const jsFile of ['data.js', 'app.js', 'dashboard.js']) {
   try {
     execFileSync(process.execPath, ['--check', path.join(webDir, jsFile)], { stdio: 'pipe' });
     addCheck(`Syntax check ${jsFile}`, true, 'Valid JS');
@@ -101,6 +103,8 @@ for (const dirLabel of ['website', 'docs']) {
   const optionalName = !htmlTxt.includes('id="student-name" type="text" placeholder="مثال: خالد بن عبدالله القحطاني" required');
   addCheck(`${dirLabel}/index.html footer & MoE font`, hasFooter && hasFont, hasFooter && hasFont ? 'Verified' : 'Missing footer/font');
   addCheck(`${dirLabel}/index.html optional name & no quick/demo`, noQuick && noDemoBtn && optionalName, noQuick && noDemoBtn && optionalName ? 'Verified' : 'Unexpected quick/demo/required');
+  const dashOk = fs.existsSync(path.join(dirPath, 'dashboard.html')) && fs.existsSync(path.join(dirPath, 'dashboard.js'));
+  addCheck(`${dirLabel}/dashboard.html & dashboard.js exist`, dashOk, dashOk ? 'Verified' : 'Missing');
 }
 
 for (const c of checks) {
