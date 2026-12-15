@@ -1,0 +1,14 @@
+{
+  "name": "moe-motivation-presentation",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "MoE Brand-Compliant Arabic Presentation on Student Motivation",
+  "dependencies": {
+    "html2canvas": "^1.4.1",
+    "jspdf": "^4.2.1",
+    "jszip": "^3.10.2",
+    "mupdf": "^1.28.6",
+    "pngjs": "^7.0.0",
+    "pptxgenjs": "^4.0.1"
+  }
+}
